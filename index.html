@@ -348,6 +348,30 @@ function placeholderPhoto(i){
 const $=id=>document.getElementById(id),el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const box=window.NEWYEAR,peek=/[?&]peek\b/.test(location.search);
+const thumbKey='ny27-thumbs';
+if(new URLSearchParams(location.search).has('reset-signatures')){
+  const dialog=$('screenHelp'),button=dialog.querySelector('button'),note=dialog.querySelector('p');
+  $('screenTitle').textContent='Reset thumbprints?';
+  note.textContent='This clears both thumbprints on this browser only. Your photos and letter will stay the same.';
+  button.textContent='Reset thumbprints';button.type='button';
+  const cancel=el('button','btn quiet');cancel.type='button';cancel.textContent='Cancel';
+  cancel.style.marginTop='12px';button.after(cancel);
+  function closeReset(){location.replace(location.pathname)}
+  cancel.onclick=closeReset;dialog.oncancel=closeReset;
+  button.onclick=()=>{
+    try{
+      localStorage.removeItem(thumbKey);
+      if(localStorage.getItem(thumbKey)!==null)throw Error();
+      $('screenTitle').textContent='Thumbprints reset';
+      note.textContent='Both spaces are blank. Close any old tabs and reopen your original private link.';
+    }catch(_){
+      $('screenTitle').textContent='Couldn’t reset';
+      note.textContent='Browser storage is unavailable. Try again in the browser you used to sign.';
+    }
+    button.hidden=true;cancel.hidden=true;
+  };
+  dialog.showModal();return
+}
 let D=null,current=null;
 
 /* A user gesture is required for native full screen. */
@@ -516,19 +540,19 @@ addEventListener('pointerdown',()=>{V.dataset.kb=''});
 /* thumbprints: drawn pattern, not a real print */
 function ridges(s){seed=s;const a=rnd()*6,b=rnd()*6;let o='';for(let k=1;k<17;k++){let d='';for(let j=0;j<=60;j++){const t=j/60*6.283,r=k*2.900*(1+.07*Math.sin(2*t+a+k*.12)+.045*Math.sin(3*t+b-k*.2)),x=Math.cos(t)*r*.86,y=Math.sin(t)*r*1.220-9+k*.9;d+=(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
   o+=`<path d="${d}" stroke-dasharray="${(26+rnd()*50).toFixed(0)} ${(1.500+rnd()*3).toFixed(1)} ${(14+rnd()*30).toFixed(0)} ${(1.500+rnd()*2).toFixed(1)}" stroke-width="${(1.500+rnd()*.5).toFixed(2)}"/>`}return o}
-function thumb(){const T=$('thumb'),msg=$('signmsg'),KEY='ny27-thumbs',names=[D.her,D.him],ink=['#6b1f33','#b9561d'],at=['translate(66 78) rotate(-39)','translate(110 78) rotate(39)'],done=[false,false];
+function thumb(){const T=$('thumb'),msg=$('signmsg'),KEY=thumbKey,names=[D.her,D.him],ink=['#6b1f33','#b9561d'],at=['translate(66 78) rotate(-39)','translate(110 78) rotate(39)'],done=[false,false];
   T.innerHTML=`<svg viewBox="0 22 176 116" aria-hidden="true"><defs><clipPath id="tp"><ellipse rx="31" ry="46"/></clipPath>${[0,1].map(i=>`<clipPath id="pr${i}"><circle r="0" cy="4"/></clipPath>`).join('')}</defs>${[0,1].map(i=>`<g transform="${at[i]}" style="mix-blend-mode:multiply"><ellipse class="spot" rx="31" ry="46" fill="${ink[i]}" fill-opacity=".07" stroke="${ink[i]}" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5"/><g clip-path="url(#pr${i})"><g clip-path="url(#tp)" fill="none" stroke="${ink[i]}" stroke-linecap="round">${ridges([4242,911][i])}</g></g></g>`).join('')}</svg>`;
   const tell=()=>{const n=done.filter(Boolean).length;msg.textContent=n===2?'Signed by both of us':n?'Now '+names[done[0]?1:0]+'’s thumb':'Hold your thumbs here, together'};
   names.forEach((name,i)=>{const B=el('button'),c=T.querySelector('#pr'+i+' circle'),spot=T.querySelectorAll('.spot')[i];let v=0,on=false,last,r=0;B.setAttribute('aria-label',name+', hold your thumb here');T.append(B);
     const draw=()=>c.setAttribute('r',v*58);
     function finish(quiet){done[i]=true;on=false;v=1;draw();spot.style.opacity=0;B.setAttribute('aria-label',name+' has signed');tell();if(quiet)return;
-      try{localStorage.setItem(KEY,done.map(Number).join(''))}catch(_){}if(navigator.vibrate)navigator.vibrate([20,40,30]);if(done[0]&&done[1]){T.classList.add('done');fx.classList.add('top');fireworks(3500)}}
+      try{if(!peek&&!box.draft)localStorage.setItem(KEY,done.map(Number).join(''))}catch(_){}if(navigator.vibrate)navigator.vibrate([20,40,30]);if(done[0]&&done[1]){T.classList.add('done');fx.classList.add('top');fireworks(3500)}}
     function step(t){const dt=(t-last)/1000;last=t;v=Math.max(0,Math.min(1,v+(on?dt/1.5:-dt*2)));draw();if(v>=1){finish();return}r=on||v>0?requestAnimationFrame(step):0}
     const start=()=>{if(done[i]||on)return;on=true;msg.textContent='Keep holding…';last=performance.now();if(!r)r=requestAnimationFrame(step)},stop=()=>{if(done[i]||!on)return;on=false;msg.textContent='A little longer, hold it down'};
     B.onpointerdown=e=>{try{B.setPointerCapture(e.pointerId)}catch(_){}start()};B.onpointerup=B.onpointercancel=stop;B.oncontextmenu=e=>e.preventDefault();
     B.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();start()}};B.onkeyup=stop;
     B.onclick=e=>{if(!done[i]&&e.detail===0)finish()};
-    try{if(!box.draft&&(localStorage.getItem(KEY)||'')[i]==='1')finish(true)}catch(_){}});
+    try{if(!peek&&!box.draft&&(localStorage.getItem(KEY)||'')[i]==='1')finish(true)}catch(_){}});
   tell()}
 
 /* letter */
