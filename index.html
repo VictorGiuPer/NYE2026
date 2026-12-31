@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1b2340">
@@ -376,26 +378,42 @@ let D=null,current=null;
 
 /* A user gesture is required for native full screen. */
 const root=document.documentElement,expand=$('expand'),help=$('screenHelp');
+const standalone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const chromeIOS=/CriOS\//.test(navigator.userAgent);
+const safariIOS=apple&&!chromeIOS&&/Version\/.*Safari\//.test(navigator.userAgent)&&!/FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+const request=root.requestFullscreen||root.webkitRequestFullscreen;
+const canExpand=!!request&&(document.fullscreenEnabled??document.webkitFullscreenEnabled)!==false;
+if(!canExpand){
+  expand.title=apple?'Hide browser controls':'Full screen help';
+  expand.setAttribute('aria-label',expand.title);
+}
 function syncScreen(){
-  expand.hidden=!!(navigator.standalone||document.fullscreenElement||document.webkitFullscreenElement);
+  expand.hidden=!!(standalone||document.fullscreenElement||document.webkitFullscreenElement);
 }
 document.addEventListener('fullscreenchange',syncScreen);
 document.addEventListener('webkitfullscreenchange',syncScreen);
 syncScreen();
 expand.onclick=async()=>{
-  const request=root.requestFullscreen||root.webkitRequestFullscreen;
-  if(request&&(document.fullscreenEnabled??document.webkitFullscreenEnabled)!==false){
-    try{await request.call(root);return}catch(_){}
+  if(canExpand){
+    try{
+      await request.call(root);
+      if(!expand.hidden)await sleep(450);
+      syncScreen();if(expand.hidden)return
+    }catch(_){}
   }
-  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const tip=apple?'In Safari, open the Page Menu and tap Hide Toolbar. Tap the bottom of the screen to bring it back.':'Full screen is unavailable here. Open the original link directly in Chrome or another browser that supports full screen.';
-  help.querySelector('p').textContent=tip;
+  const tip=chromeIOS?'Chrome on iPhone can’t hide its bars here. For an app view, use the link below, then tap Share → Add to Home Screen.':safariIOS?'Tap the Page Menu → Hide Toolbar. For an app view, use the link below, then tap Share → Add to Home Screen.':apple?'For an app view, use the link below and choose Share → Add to Home Screen if available.':'This browser could not enter full screen. Try opening the private link in a browser with full-screen support.';
+  const note=help.querySelector('p');note.textContent=tip;
+  if(apple){
+    const link=el('a');link.href=location.pathname;link.textContent='Open setup page';link.style.cssText='display:block;color:#70294b;margin-top:12px';
+    link.target='_blank';link.rel='noopener noreferrer';
+    note.append(' Enable “Open as Web App” if shown. Launch the icon and paste the original private link when prompted.',link);
+  }
   if(help.showModal)help.showModal();else alert(tip);
 };
-
 /* Preview uses the original link without navigating to it or saving it. */
 let previewHash='';
-if(peek&&box?.link&&location.hash.length<2){
+if((peek||standalone)&&box?.link&&location.hash.length<2){
   const label=el('label'),field=el('input');
   label.id='testLink';label.textContent='Paste your original private link';
   field.id='testUrl';field.type='password';field.autocomplete='off';field.spellcheck=false;
@@ -473,7 +491,7 @@ inputs.forEach((n,i)=>{n.oninput=()=>{n.value=n.value.replace(/\D/g,'');$('askms
   n.onkeydown=e=>{if(e.key==='Backspace'&&!n.value&&i){e.preventDefault();inputs[i-1].focus()}}});
 $('ask').onsubmit=async e=>{e.preventDefault();const [d,m,yy]=inputs.map(i=>i.value),y=yy.length===2?'20'+yy:yy,msg=$('askmsg'),btn=$('ask').querySelector('button');
   if(!d||!m||y.length!==4||+d<1||+d>31||+m<1||+m>12){msg.textContent='Fill in the day, the month and the year.';return}
-  const fragment=location.hash.slice(1)||previewHash;if(box.link&&!fragment){msg.textContent=peek?'Paste the complete original link, including the code after #.':'Open this page with the full link you were sent.';return}
+  const fragment=location.hash.slice(1)||previewHash;if(box.link&&!fragment){msg.textContent=(peek||standalone)?'Paste the complete original link, including the code after #.':'Open this page with the full link you were sent.';return}
   if(!window.crypto||!crypto.subtle){msg.textContent='This browser can’t open it. Try Safari or Chrome.';return}
   btn.disabled=true;btn.textContent='Opening…';let word='';try{word=box.link?decodeURIComponent(fragment):''}catch(_){}
   await sleep(60);
