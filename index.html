@@ -175,9 +175,31 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 @media(max-width:760px){.begin{grid-template-columns:minmax(0,1fr);text-align:center;gap:34px;padding-top:24px}.strip{width:min(84vw,calc(56vh*.75))}}
 @media(max-height:560px){.hill{height:200px}.bear{width:140px}.bear+.bear{width:125px}.nighttext h1{font-size:32px}.count div{font-size:50px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+#expand{position:fixed;z-index:51;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid #fff5;background:#1b2340bd;color:#fff4db;display:grid;place-items:center}
+#expand:active{transform:scale(.94)}
+#screenHelp{background:var(--paper);color:var(--ink);border:0;border-radius:18px;padding:24px;width:min(340px,90vw);text-align:center;box-shadow:var(--lift)}
+#screenHelp::backdrop{background:#101627aa}
+#screenHelp p{margin:12px 0 20px}
+#testLink{display:block;font-size:17px;margin:14px auto}
+#testUrl{display:block;width:min(100%,310px);margin:6px auto;padding:10px 12px;border:1px solid #fff7;border-radius:10px;background:#141a3399;color:white;font-size:16px}
+#testUrl::placeholder{color:#e8d3c4}
+#draft{top:calc(10px + env(safe-area-inset-top));max-width:calc(100vw - 80px)}
+@media(max-width:600px){#wait .nighttext{padding-top:48px}}
+@media(display-mode:standalone){#expand{display:none}}
+@media(display-mode:fullscreen){#expand{display:none}}
+:fullscreen #expand{display:none}
+:-webkit-full-screen #expand{display:none}
 </style>
 </head>
 <body>
+<button id="expand" type="button" aria-label="Full screen" title="Full screen" hidden>
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+</button>
+<dialog id="screenHelp" aria-labelledby="screenTitle">
+  <h2 id="screenTitle">More room to read</h2>
+  <p></p>
+  <form method="dialog"><button class="btn">Got it</button></form>
+</dialog>
 <div id="bg" aria-hidden="true"><i class="night on"></i><i class="dawn"></i><i class="kraft"></i></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="curtain" aria-hidden="true"><i></i><i></i></div>
@@ -273,6 +295,41 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,sleep=ms=>new 
 const box=window.NEWYEAR,peek=/[?&]peek\b/.test(location.search);
 let D=null,current=null;
 
+/* A user gesture is required for native full screen. */
+const root=document.documentElement,expand=$('expand'),help=$('screenHelp');
+function syncScreen(){
+  expand.hidden=!!(navigator.standalone||document.fullscreenElement||document.webkitFullscreenElement);
+}
+document.addEventListener('fullscreenchange',syncScreen);
+document.addEventListener('webkitfullscreenchange',syncScreen);
+syncScreen();
+expand.onclick=async()=>{
+  const request=root.requestFullscreen||root.webkitRequestFullscreen;
+  if(request&&(document.fullscreenEnabled??document.webkitFullscreenEnabled)!==false){
+    try{await request.call(root);return}catch(_){}
+  }
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const tip=apple?'In Safari, open the Page Menu and tap Hide Toolbar. Tap the bottom of the screen to bring it back.':'Full screen is unavailable here. Open the original link directly in Chrome or another browser that supports full screen.';
+  help.querySelector('p').textContent=tip;
+  if(help.showModal)help.showModal();else alert(tip);
+};
+
+/* Preview uses the original link without navigating to it or saving it. */
+let previewHash='';
+if(peek&&box?.link&&location.hash.length<2){
+  const label=el('label'),field=el('input');
+  label.id='testLink';label.textContent='Paste your original private link';
+  field.id='testUrl';field.type='password';field.autocomplete='off';field.spellcheck=false;
+  field.placeholder='Full link including the # code';
+  label.append(field);$('ask').before(label);label.hidden=true;
+  field.addEventListener('input',()=>{
+    const value=field.value.trim(),mark=value.indexOf('#');
+    previewHash=mark>=0?value.slice(mark+1):'';
+    $('askmsg').textContent='';
+  });
+  field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dd').focus()}});
+  addEventListener('pagehide',()=>{field.value='';previewHash=''});
+}
 /* bears */
 function bear(scarf,curly,balloons){
   const h=(x,y,s,c)=>`<path d="M${x} ${y}Q${x+3} ${(y+178)/2} 176 178" fill="none" stroke="#c4aa98" stroke-width="1.4"/><path transform="translate(${x} ${y}) scale(${s})" d="M0 0C-34-24-28-56 0-41 28-56 34-24 0 0Z" fill="${c}" stroke="#33211d" stroke-width="1.8"/><path transform="translate(${x} ${y}) scale(${s})" d="M-17-32Q-15-40-8-39" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`;
@@ -328,7 +385,7 @@ function clock(){const s=Math.ceil((Date.parse(box.opensAt)-Date.now())/1000);if
   if(count.children.length!==u.length)count.replaceChildren(...u.map(()=>{const v=el('div');v.append('',el('small'));return v}));
   u.forEach(([n,l],i)=>{const c=count.children[i];c.firstChild.data=String(n).padStart(2,'0');c.lastChild.textContent=n===1?l.slice(0,-1):l})}
 function wake(live){if(awake)return;awake=true;clearInterval(tick);const b=$('bear1');b.classList.replace('asleep','awake');b.setAttribute('aria-label','Bear, wide awake');
-  $('waittitle').textContent='Happy New Year';$('clock').hidden=true;$('ask').hidden=false;fireworks(live?14000:5000);speak('It’s time!');
+  $('waittitle').textContent='Happy New Year';$('clock').hidden=true;$('ask').hidden=false;if($('testLink'))$('testLink').hidden=false;fireworks(live?14000:5000);speak('It’s time!');
   if(box.draft)$('draft').textContent='Draft: the date is '+box.hint;else $('draft').hidden=true}
 
 /* secret date */
@@ -337,12 +394,12 @@ inputs.forEach((n,i)=>{n.oninput=()=>{n.value=n.value.replace(/\D/g,'');$('askms
   n.onkeydown=e=>{if(e.key==='Backspace'&&!n.value&&i){e.preventDefault();inputs[i-1].focus()}}});
 $('ask').onsubmit=async e=>{e.preventDefault();const [d,m,yy]=inputs.map(i=>i.value),y=yy.length===2?'20'+yy:yy,msg=$('askmsg'),btn=$('ask').querySelector('button');
   if(!d||!m||y.length!==4||+d<1||+d>31||+m<1||+m>12){msg.textContent='Fill in the day, the month and the year.';return}
-  if(box.link&&location.hash.length<2){msg.textContent='Open this page with the full link you were sent.';return}
+  const fragment=location.hash.slice(1)||previewHash;if(box.link&&!fragment){msg.textContent=peek?'Paste the complete original link, including the code after #.':'Open this page with the full link you were sent.';return}
   if(!window.crypto||!crypto.subtle){msg.textContent='This browser can’t open it. Try Safari or Chrome.';return}
-  btn.disabled=true;btn.textContent='Opening…';let word='';try{word=box.link?decodeURIComponent(location.hash.slice(1)):''}catch(_){}
+  btn.disabled=true;btn.textContent='Opening…';let word='';try{word=box.link?decodeURIComponent(fragment):''}catch(_){}
   await sleep(60);
   try{D=await NYCrypto.open(box,d.padStart(2,'0')+m.padStart(2,'0')+y,word)}catch(_){msg.textContent='That’s not the day. Think back and try again.';btn.disabled=false;btn.textContent='Open it';$('dd').select();return}
-  document.activeElement.blur();$('draft').hidden=true;fill();$('curtain').classList.add('shut');await sleep(calm?50:1000);fxOn=false;parts=[];
+  previewHash='';if($('testUrl'))$('testUrl').value='';document.activeElement.blur();$('draft').hidden=true;fill();$('curtain').classList.add('shut');await sleep(calm?50:1000);fxOn=false;parts=[];
   await go('beginning','dawn','opening');await sleep(250);$('curtain').classList.remove('shut')};
 
 const pos=p=>{const n=Number.isFinite(p.pos)?p.pos:50;return n+'% '+n+'%'};
