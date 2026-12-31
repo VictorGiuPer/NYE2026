@@ -204,6 +204,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 @media(display-mode:fullscreen){#expand{display:none}}
 :fullscreen #expand{display:none}
 :-webkit-full-screen #expand{display:none}
+html.finale,html.finale body{height:100%;overflow:hidden;overscroll-behavior:none}
+.finale #expand{display:none}
+#end{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden;outline:none;isolation:isolate;background:radial-gradient(ellipse at 50% 80%,#e47b7344,transparent 58%)}
+#end:before{content:"";position:absolute;bottom:-13%;width:150%;height:30%;border-radius:50%;background:linear-gradient(#49304c,#201b38 32%,#100e24 80%);box-shadow:0 -2px 12px #fbb77744}
+#skyline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.companions{position:absolute;bottom:6%;width:min(97vw,65vh);width:min(97vw,65dvh);height:auto;filter:drop-shadow(0 -3px 12px #ffae6333)}
 </style>
 </head>
 <body>
@@ -265,13 +271,47 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
   <button class="env" id="env" aria-label="Open the letter"><i class="back"></i><i class="inner"></i><i class="pocket"></i><i class="flap"></i><i class="seal"><svg viewBox="0 0 74 74"><path d="M37 3C49 1 58 8 64 16 73 24 73 37 70 47 68 60 57 69 45 70 32 74 18 70 10 60 1 51 1 38 5 27 9 13 22 4 37 3Z" fill="#a62a34"/><circle cx="37" cy="37" r="25" fill="#8d1f2b"/><circle cx="37" cy="38" r="24" fill="#b5353f"/><path d="M37 53C18 39 22 24 37 31 52 24 56 39 37 53Z" fill="#8d1f2b"/><path d="M37 51C21 38 25 26 37 32.500 49 26 53 38 37 51Z" fill="#c74a52"/></svg></i></button>
   <h2 id="envhint" tabindex="-1">Break the seal</h2>
   <article id="letter" hidden tabindex="-1" aria-label="Letter"></article>
-  <div id="nav" hidden><button class="btn quiet" id="pback" hidden>Back</button><span id="pnum" aria-live="polite"></span><button class="btn" id="pnext" hidden>Turn the page</button><button class="btn" id="toEnd" hidden>One last thing</button></div>
+  <div id="nav" hidden><button class="btn quiet" id="pback" hidden>Back</button><span id="pnum" aria-live="polite"></span><button class="btn" id="pnext" hidden>Turn the page</button><button class="btn" id="toEnd" hidden>Watch the fireworks</button></div>
 </section>
 
-<section class="scene nightscene" id="end" hidden>
-  <div class="nighttext"><h2 id="closing" tabindex="-1"></h2><p style="margin-top:24px"><button class="btn" id="again">Back to our pictures</button></p></div>
-  <div class="hill"><svg class="ground" viewBox="0 0 900 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q230 10 450 36T900 70V220H0Z" fill="#2a2342"/><path d="M0 130Q250 60 470 78T900 120V220H0Z" fill="#1c1831"/></svg>
-    <div class="bear awake" id="bear2"></div><div class="bear awake" id="bear3"></div></div>
+<section class="scene" id="end" hidden tabindex="-1" aria-label="Two bears watching fireworks spell out 2027">
+  <canvas id="skyline" aria-hidden="true"></canvas>
+  <svg class="companions" viewBox="0 0 520 285" aria-hidden="true">
+    <defs>
+      <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#ffe2a9"/><stop offset=".16" stop-color="#c99472"/><stop offset=".65" stop-color="#865975"/><stop offset="1" stop-color="#473451"/></linearGradient>
+      <linearGradient id="honey" x2="0" y2="1"><stop stop-color="#ffd78d"/><stop offset=".18" stop-color="#b66a36"/><stop offset="1" stop-color="#6c3441"/></linearGradient>
+      <linearGradient id="berry" x2="0" y2="1"><stop stop-color="#ffb38f"/><stop offset=".22" stop-color="#b04959"/><stop offset="1" stop-color="#57233f"/></linearGradient>
+      <g id="cubby" fill="url(#fur)" stroke="#39233a" stroke-width="3" stroke-linejoin="round">
+        <path d="M-50 150 Q-96 174 -97 222 Q-96 240 -72 233 L-43 193"/>
+        <path d="M-46 137 C-78 167 -96 241 -61 253 Q0 271 61 253 C96 241 78 167 46 137Z"/>
+        <path d="M-68 178Q-85 212 -74 233" stroke="#f6b780" stroke-width="2" fill="none"/>
+        <circle cy="233" r="18"/>
+        <circle cx="-62" cy="38" r="27"/><circle cx="62" cy="38" r="27"/>
+        <path d="M0 16 C-52 15 -88 52 -86 104 C-85 183 85 183 86 104 C88 52 52 15 0 16Z"/>
+        <path d="M-79 74 Q-62 24 -7 20 M47 31 Q66 40 77 68" fill="none" stroke="#ffe0a2" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </defs>
+    <ellipse cx="260" cy="258" rx="211" ry="17" fill="#100f24" opacity=".65"/>
+    <g transform="translate(185 0) rotate(5 0 240)">
+      <use href="#cubby"/>
+      <path d="M-73 136Q0 173 73 136L77 157Q10 202 -77 158Z" fill="url(#honey)" stroke="#522836" stroke-width="3"/>
+      <path d="M-50 166Q-53 202 -80 207L-68 226Q-31 215 -30 172" fill="url(#honey)" stroke="#522836" stroke-width="3"/>
+    </g>
+    <g transform="translate(336 27) scale(-.91 .91) rotate(7 0 240)">
+      <use href="#cubby"/>
+      <path d="M-32 26Q-40 10 -21 16Q-15 -4 0 14Q18 0 22 17Q43 10 34 29" fill="#794354" stroke="#452b41" stroke-width="3"/>
+      <path d="M-73 136Q0 173 73 136L77 157Q10 202 -77 158Z" fill="url(#berry)" stroke="#522836" stroke-width="3"/>
+      <path d="M-39 170Q-33 195 -6 216L-23 233Q-58 204 -57 163" fill="url(#berry)" stroke="#522836" stroke-width="3"/>
+    </g>
+    <path d="M231 172 C265 175 290 204 339 182 C363 170 376 202 354 214 Q288 243 224 202" fill="url(#fur)" stroke="#39233a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M235 174 Q289 203 338 185" stroke="#ffdda5" stroke-width="3" fill="none"/>
+  </svg>
+
+
+
+
+
+
 </section>
 </main>
 
@@ -363,7 +403,7 @@ ${curly?'<path d="M84 62c-8-10 6-18 10-8 0-14 16-14 15-1 5-12 20-7 14 4 11-4 15 
 <path d="M66 145Q110 172 154 145L158 159Q110 188 62 159Z" fill="${scarf}"/><path d="M76 164C70 178 70 190 74 204L92 202C90 190 92 180 96 170Z" fill="${scarf}"/><path d="M75 194l16-1M74 186l17-1" stroke="#fbf0de" stroke-width="2" fill="none"/>
 </g></svg>`}
 $('bear1').innerHTML=bear('#c4662a',0,1)+'<span class="say" aria-live="polite"></span>';
-$('bear2').innerHTML=bear('#c4662a',0,0);$('bear3').innerHTML=bear('#8a2c45',1,1);
+
 
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 $('stars').innerHTML=Array.from({length:90},(_,i)=>`<circle cx="${(rnd()*100).toFixed(1)}%" cy="${(rnd()*100).toFixed(1)}%" r="${(.5+rnd()*1.300).toFixed(1)}" fill="#fff1d6" opacity="${(.4+rnd()*.6).toFixed(2)}" style="animation-delay:-${(rnd()*8).toFixed(1)}s"/>`).join('');
@@ -413,14 +453,14 @@ $('ask').onsubmit=async e=>{e.preventDefault();const [d,m,yy]=inputs.map(i=>i.va
   if(!window.crypto||!crypto.subtle){msg.textContent='This browser can’t open it. Try Safari or Chrome.';return}
   btn.disabled=true;btn.textContent='Opening…';let word='';try{word=box.link?decodeURIComponent(fragment):''}catch(_){}
   await sleep(60);
-  try{D=await NYCrypto.open(box,d.padStart(2,'0')+m.padStart(2,'0')+y,word)}catch(_){msg.textContent='That’s not the day. Think back and try again.';btn.disabled=false;btn.textContent='Open it';$('dd').select();return}
+  try{D=await NYCrypto.open(box,d.padStart(2,'0')+m.padStart(2,'0')+y,word)}catch(_){msg.textContent='Check the date and make sure you used the original private link.';btn.disabled=false;btn.textContent='Open it';$('dd').select();return}
   previewHash='';if($('testUrl'))$('testUrl').value='';document.activeElement.blur();$('draft').hidden=true;fill();$('curtain').classList.add('shut');await sleep(calm?50:1000);fxOn=false;parts=[];
   await go('beginning','dawn','opening');await sleep(250);$('curtain').classList.remove('shut')};
 
 const pos=p=>{const n=Number.isFinite(p.pos)?p.pos:50;return n+'% '+n+'%'};
 const safe=s=>/^data:image\//.test(s||'')?s:'';
 function fill(){
-  $('collage').src=safe(D.collage);$('opening').textContent=D.opening;$('walltitle').textContent=D.title;$('names').textContent=D.her+' and '+D.him;$('closing').textContent=D.closing;
+  $('collage').src=safe(D.collage);$('opening').textContent=D.opening;$('walltitle').textContent=D.title;$('names').textContent=D.her+' and '+D.him;
   D.photos.forEach((p,i)=>{$('tray').append(el('span'));
     const li=el('li'),b=el('button','pol'),ph=el('div','ph'),im=el('img'),m=el('span','m');im.src=safe(p.src);im.alt='';im.style.objectPosition=pos(p);m.textContent=p.month.slice(0,3)===MONTHS[i].slice(0,3)?p.month.slice(0,3):p.month;b.setAttribute('aria-label',p.month+', look closer');
     b.style.setProperty('--r',[-1.800,1.200,-.7,2,1.500,-1.300,.8,-1.900,-.9,1.700,-1.500,1][i%12]+'deg');ph.append(im);b.append(ph,m);b.onclick=()=>show(i,b);li.append(b);$('grid').append(li)});
@@ -589,8 +629,59 @@ $('letter').onclick=()=>{if(bk&&bk.swiped){bk.swiped=false;return}(bk?bk.views[b
 $('pnext').onclick=()=>turn(1);$('pback').onclick=()=>turn(-1);
 addEventListener('keydown',e=>{if(current===$('letterscene')&&bk){if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)}});
 let lw=innerWidth,rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth===lw)return;lw=innerWidth;if(!D||$('letter').hidden||current!==$('letterscene'))return;run++;$('letter').classList.add('all');layLetter()},200)});
-$('toEnd').onclick=async()=>{await go('end','night','closing');fireworks(60000)};
-$('again').onclick=()=>{fxOn=false;go('wall','kraft','walltitle')};
+function finale(){
+  const sky=$('skyline'),ctx=sky.getContext('2d');
+  // Sample the four strokes at equal distances for a sparkling aerial display.
+  const paths=['M5 25C6 -5 62 -6 61 24C61 48 9 67 5 95H62',
+    'M33 4C-6 4 -6 96 33 96C72 96 72 4 33 4Z',null,
+    'M3 5H64Q34 48 20 96'];
+  const sparks=[];
+  paths.forEach((d,i)=>{
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d',d||paths[0]);
+    for(let n=0;n<line.getTotalLength();n+=1.65){
+      const p=line.getPointAtLength(n);
+      sparks.push({x:p.x+86*i-162,y:p.y-50,origin:86*i-129,phase:rnd()*6.28,drift:rnd(),i})
+    }
+  });
+  const stars=Array.from({length:220},()=>[rnd(),rnd()*.85,rnd(),rnd()*6.28]);
+  let w,h,unit;
+  function fit(){
+    w=sky.clientWidth;h=sky.clientHeight;unit=Math.min(w/420,h/385);
+    const r=Math.min(devicePixelRatio||1,2);
+    sky.width=Math.round(w*r);sky.height=Math.round(h*r);ctx.setTransform(r,0,0,r,0,0)
+  }
+  const born=performance.now();
+  function draw(now){
+    const t=calm?4:(now-born)/1000;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffedcd';
+    for(const [x,y,r,p] of stars){ctx.globalAlpha=.48+.32*Math.sin(p+t);ctx.beginPath();ctx.arc(w*x,h*y,r*1.35+.3,0,6.29);ctx.fill()}
+    ctx.save();ctx.translate(w/2,h*.315);ctx.scale(unit,unit);ctx.globalCompositeOperation='lighter';
+    for(const s of sparks){
+      const age=t-.38-s.i*.17;
+      if(age<0)continue;
+      const f=1-Math.pow(1-Math.min(1,age/1.05),3);
+      const pulse=Math.sin(s.phase+t*4),a=s.phase+age*.35;
+      const x=s.origin+(s.x-s.origin)*f+Math.cos(a)*1.25;
+      const y=s.y*f+1.6*pulse+Math.sin(age*3)*2;
+      ctx.globalAlpha=.69+.28*pulse;
+      ctx.fillStyle='#ff982e25';ctx.beginPath();ctx.arc(x,y,5.6,0,6.29);ctx.fill();
+      ctx.fillStyle=s.drift>.5?'#ffcb71':'#fff4c4';ctx.beginPath();ctx.arc(x,y,1.35+.47*pulse,0,6.29);ctx.fill();
+      const tail=(s.drift+t*.53)%1;
+      ctx.globalAlpha=.8*(1-tail);
+      ctx.fillStyle='#ffbc63';ctx.fillRect(x+Math.cos(a)*tail*14,y+Math.sin(a)*tail*10+tail*tail*22,1.4,1.4)
+    }
+    ctx.restore();ctx.globalAlpha=1;
+    if(!calm)requestAnimationFrame(draw)
+  }
+  fit();draw(born);addEventListener('resize',()=>{fit();if(calm)draw(born)})
+}
+$('toEnd').onclick=async()=>{
+  if(root.classList.contains('finale'))return;
+  root.classList.add('finale');
+  await go('end','night','end');finale();fireworks(Infinity)
+};
+
 
 /* start */
 if(!box){$('waittitle').textContent='Almost ready';$('clock').innerHTML='<p>content.js is missing next to this page.</p>';go('wait','night');return}
